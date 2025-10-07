@@ -79,18 +79,28 @@ def build_plan(budget, duration, activity):
 # ------------------------------------------------------------------------------
 # 2. Mock Function: show_dashboard (สำหรับหน้า 'แดชบอร์ด')
 # ------------------------------------------------------------------------------
+
+
+
 def show_dashboard():
     """แสดงแดชบอร์ดข้อมูลความถี่สถานที่ท่องเที่ยว"""
     st.markdown("## 📊 แดชบอร์ดสรุปความนิยมสถานที่ท่องเที่ยว")
     st.caption("ข้อมูลจากการรวบรวมแผนการเดินทางของนักท่องเที่ยว")
     
+    import matplotlib.pyplot as plt
     import matplotlib.font_manager as fm
-    
-    # ตั้งค่าฟอนต์ภาษาไทย (ใช้ Tahoma จาก Windows)
-    font_path = r"C:\Windows\Fonts\tahoma.ttf"
-    plt.rcParams['font.family'] = fm.FontProperties(fname=font_path).get_name()
-    
-    # ข้อมูลจำลองความนิยม (อิงตาม EDA)
+    import os
+    import seaborn as sns
+    import pandas as pd
+
+    # ตั้งค่า font ภาษาไทยจากไฟล์ใน repo
+    font_path = os.path.join("assets", "THSarabunNew.ttf")
+    if os.path.exists(font_path):
+        th_font = fm.FontProperties(fname=font_path)
+    else:
+        th_font = fm.FontProperties(family='DejaVu Sans')  # fallback สำหรับ Cloud/Linux
+
+    # ข้อมูลจำลองความนิยม
     data = {
         'สถานที่ท่องเที่ยว': [
             'สนามช้างอารีนา', 'ไม่มีแผนจะไปเที่ยวที่ไหน', 'พระบรมราชานุสาวรีย์ฯ', 
@@ -99,12 +109,12 @@ def show_dashboard():
         'จำนวนการถูกเลือก': [770, 707, 456, 270, 238, 217]
     }
     df_dashboard = pd.DataFrame(data)
-    
+
     # ตัด "ไม่มีแผนจะไปเที่ยวที่ไหน" ออก
     df_filtered = df_dashboard[df_dashboard['สถานที่ท่องเที่ยว'] != 'ไม่มีแผนจะไปเที่ยวที่ไหน']
-    
+
     st.dataframe(df_filtered.style.background_gradient(cmap='YlGn'), use_container_width=True)
-    
+
     st.markdown("---")
     st.subheader("กราฟแสดงความนิยม (ไม่รวม 'ไม่มีแผน..')")
 
@@ -115,12 +125,15 @@ def show_dashboard():
         df_filtered['จำนวนการถูกเลือก'], 
         color=sns.color_palette("viridis", len(df_filtered))
     )
-    ax.set_title("สถานที่ท่องเที่ยวที่ได้รับความนิยมสูงสุด", fontsize=20)
-    ax.set_ylabel("จำนวนการถูกเลือก (คน)", fontsize=16)
-    ax.set_xticklabels(df_filtered['สถานที่ท่องเที่ยว'], rotation=45, ha='right', fontsize=14)
+
+    # ใช้ fontproperties=th_font สำหรับ title, ylabel, xticklabels
+    ax.set_title("สถานที่ท่องเที่ยวที่ได้รับความนิยมสูงสุด", fontproperties=th_font, fontsize=20)
+    ax.set_ylabel("จำนวนการถูกเลือก (คน)", fontproperties=th_font, fontsize=16)
+    ax.set_xticklabels(df_filtered['สถานที่ท่องเที่ยว'], rotation=45, ha='right', fontproperties=th_font, fontsize=14)
 
     plt.tight_layout()
     st.pyplot(fig)
+
 
 
 # ------------------------------------------------------------------------------
