@@ -81,16 +81,25 @@ def build_plan(budget, duration, activity):
 # ------------------------------------------------------------------------------
 def show_dashboard():
     """แสดงแดชบอร์ดข้อมูลความถี่สถานที่ท่องเที่ยว"""
+    import streamlit as st
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    # --- ฝังฟอนต์ Google Fonts แบบ portable ---
+    st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit&display=swap');
+    html, body, [class*="css"] {
+        font-family: 'Kanit', sans-serif;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
     st.markdown("## 📊 แดชบอร์ดสรุปความนิยมสถานที่ท่องเที่ยว")
     st.caption("ข้อมูลจากการรวบรวมแผนการเดินทางของนักท่องเที่ยว")
-    
-    import matplotlib.font_manager as fm
-    
-    # ตั้งค่าฟอนต์ภาษาไทย (ใช้ Tahoma จาก Windows)
-    font_path = r"C:\Windows\Fonts\tahoma.ttf"
-    plt.rcParams['font.family'] = fm.FontProperties(fname=font_path).get_name()
-    
-    # ข้อมูลจำลองความนิยม (อิงตาม EDA)
+
+    # --- ข้อมูลจำลอง ---
     data = {
         'สถานที่ท่องเที่ยว': [
             'สนามช้างอารีนา', 'ไม่มีแผนจะไปเที่ยวที่ไหน', 'พระบรมราชานุสาวรีย์ฯ', 
@@ -99,24 +108,29 @@ def show_dashboard():
         'จำนวนการถูกเลือก': [770, 707, 456, 270, 238, 217]
     }
     df_dashboard = pd.DataFrame(data)
-    
-    # ตัด "ไม่มีแผนจะไปเที่ยวที่ไหน" ออก
+
+    # --- ตัด "ไม่มีแผนจะไปเที่ยวที่ไหน" ออก ---
     df_filtered = df_dashboard[df_dashboard['สถานที่ท่องเที่ยว'] != 'ไม่มีแผนจะไปเที่ยวที่ไหน']
-    
+
     st.dataframe(df_filtered.style.background_gradient(cmap='YlGn'), use_container_width=True)
-    
+
     st.markdown("---")
     st.subheader("กราฟแสดงความนิยม (ไม่รวม 'ไม่มีแผน..')")
 
-    # สร้างกราฟแท่ง
+    # --- สร้างกราฟแท่ง ---
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.bar(
-        df_filtered['สถานที่ท่องเที่ยว'], 
-        df_filtered['จำนวนการถูกเลือก'], 
+        df_filtered['สถานที่ท่องเที่ยว'],
+        df_filtered['จำนวนการถูกเลือก'],
         color=sns.color_palette("viridis", len(df_filtered))
     )
     ax.set_title("สถานที่ท่องเที่ยวที่ได้รับความนิยมสูงสุด", fontsize=20)
     ax.set_ylabel("จำนวนการถูกเลือก (คน)", fontsize=16)
+
+    # --- แก้ xticklabels ให้ภาษาไทยไม่ error ---
+    # matplotlib default font จะ render ภาษาไทยได้ถ้า system มีฟอนต์ fallback
+    # หรือใช้ฟอนต์ Kanit จาก Google Fonts ด้วยการตั้งชื่อ font ที่ matplotlib รู้จัก
+    # แบบง่าย: ไม่กำหนด fontproperties → จะใช้ fallback ของ system
     ax.set_xticklabels(df_filtered['สถานที่ท่องเที่ยว'], rotation=45, ha='right', fontsize=14)
 
     plt.tight_layout()
